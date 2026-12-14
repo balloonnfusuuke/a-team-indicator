@@ -1,0 +1,969 @@
+<!DOCTYPE html><html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>候補一覧 — A案チーム インジケーター</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#067D6A',
+        'on-positive': '#FFFFFF',
+        'positive-container': '#E6F5F2',
+        'on-positive-container': '#055C4D',
+        'negative': '#D92638',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEECEE',
+        'on-negative-container': '#9E1420',
+        'ichimoku': '#2962FF',
+        'on-ichimoku': '#FFFFFF',
+        'ichimoku-container': '#EBF1FF',
+        'on-ichimoku-container': '#0039B5',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#003CBC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E53E5',
+        'light-on-primary-container': '#D6DCFF',
+        'light-secondary': '#4B5B99',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8ECF5',
+        'light-on-secondary-container': '#191B24',
+        'light-tertiary': '#882800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFD4C7',
+        'light-on-tertiary-container': '#5D1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#131722',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F0F3FA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F9FD',
+        'light-surface-container': '#F0F3FA',
+        'light-surface-container-high': '#E8ECF5',
+        'light-surface-container-highest': '#E0E3EB',
+        'light-on-surface': '#131722',
+        'light-surface-variant': '#F0F3FA',
+        'light-on-surface-variant': '#5D606B',
+        'light-outline': '#787B86',
+        'light-outline-variant': '#E0E3EB',
+        'light-inverse-surface': '#1E222D',
+        'light-inverse-on-surface': '#F0F3FA',
+        'light-inverse-primary': '#B7C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002681',
+        'dark-primary-container': '#1E53E5',
+        'dark-on-primary-container': '#D6DCFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1A2C68',
+        'dark-secondary-container': '#354582',
+        'dark-on-secondary-container': '#A5B5FA',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1900',
+        'dark-tertiary-container': '#B13700',
+        'dark-on-tertiary-container': '#FFD4C7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131722',
+        'dark-on-background': '#E2E1EE',
+        'dark-surface': '#131722',
+        'dark-surface-dim': '#131722',
+        'dark-surface-bright': '#2A2E39',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1E222D',
+        'dark-surface-container': '#242834',
+        'dark-surface-container-high': '#2A2E39',
+        'dark-surface-container-highest': '#363A45',
+        'dark-on-surface': '#E2E1EE',
+        'dark-surface-variant': '#2A2E39',
+        'dark-on-surface-variant': '#B2B5BE',
+        'dark-outline': '#787B86',
+        'dark-outline-variant': '#363A45',
+        'dark-inverse-surface': '#E2E1EE',
+        'dark-inverse-on-surface': '#131722',
+        'dark-inverse-primary': '#174FE2',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 共通アプリヘッダー (Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md py-gutter-md">
+          <!-- 左：ブランド＆ナビゲーション -->
+          <div class="flex items-center gap-gutter-xl">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-8 h-8 rounded bg-light-primary flex items-center justify-center text-light-on-primary">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">query_stats</span>
+              </div>
+              <div class="flex flex-col">
+                <h1 class="font-headline text-headline-sm text-light-on-surface leading-none" data-design-text-token="headline-sm">A案チーム</h1>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">日本株トレード手法インジケーター</span>
+              </div>
+            </div>
+
+            <nav aria-label="メインナビゲーション" class="flex items-center gap-gutter-xs border-l border-light-outline-variant pl-gutter-lg">
+              <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">ダッシュボード</span>
+              </a>
+              <a href="CandidateList.html" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+                <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">table_rows</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">候補一覧</span>
+              </a>
+              <a href="../stock-chart/StockChart.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">candlestick_chart</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">銘柄チャート</span>
+              </a>
+            </nav>
+          </div>
+
+          <!-- 右：市場ストレス％・日付・判定時刻 -->
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <!-- COMPONENT: badge-stress -->
+            <span data-component-id="badge-stress" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-negative-container text-on-negative-container border border-negative/25">
+              <span class="material-symbols-outlined text-label-md text-negative" aria-hidden="true">warning</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">市場ストレス</span>
+              <span class="font-mono text-mono-sm tabular-nums font-semibold" data-design-text-token="mono-sm">12.0%</span>
+              <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">・ストレス局面</span>
+            </span>
+
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant border-l border-light-outline-variant pl-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+                <span class="font-mono text-mono-sm tabular-nums text-light-on-surface" data-design-text-token="mono-sm">2026/12/14 (月)</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">判定時刻</span>
+                <span class="font-mono text-mono-sm tabular-nums text-light-on-surface font-semibold" data-design-text-token="mono-sm">15:35</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- サブバー：15分遅延・1分ごと自動更新・手動更新 -->
+      <div class="bg-light-surface-container-low border-t border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin py-gutter-xs flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container border border-warning/25">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">pace</span>
+              <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">15分遅延</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">(価格取得 15:20)</span>
+            </span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">損益・含み損益は15分遅延価格で算出しています</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant">
+              <span class="w-2 h-2 rounded-full bg-positive" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">1分ごと自動更新</span>
+            </span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">最終更新 <strong id="last-updated-time" class="text-light-on-surface font-semibold">15:35:00</strong></span>
+            <button id="manual-refresh-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">refresh</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">手動更新</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-section flex flex-col gap-section">
+
+      <!-- セクション1：トレード候補一覧 -->
+      <section aria-labelledby="candidates-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 id="candidates-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">エントリー候補一覧</h2>
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+              <span id="candidate-count" class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5</span>
+            </span>
+          </div>
+
+          <!-- 手法フィルター -->
+          <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="手法フィルター">
+            <button type="button" data-filter="ALL" class="filter-btn px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">すべて</span>
+            </button>
+            <button type="button" data-filter="B5" class="filter-btn px-gutter-md py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">B5</span>
+            </button>
+            <button type="button" data-filter="一目" class="filter-btn px-gutter-md py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">一目</span>
+            </button>
+            <button type="button" data-filter="残差" class="filter-btn px-gutter-md py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">残差</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 候補の区分表示バー -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-ichimoku-container text-on-ichimoku-container border border-ichimoku/20 font-label text-label-md font-semibold" data-design-text-token="label-md">
+            今日の引け買い候補 (3)
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-warning/25 font-label text-label-md font-semibold" data-design-text-token="label-md">
+            明日の寄り買い候補（フォールバック） (1)
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant font-label text-label-md font-semibold" data-design-text-token="label-md">
+            引け買い再提示候補 (1)
+          </span>
+        </div>
+
+        <!-- デスクトップ用：候補テーブル -->
+        <div class="hidden md:block w-full overflow-x-auto rounded-md border border-light-outline-variant bg-light-surface">
+          <!-- COMPONENT: table-interactive -->
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <th scope="col" aria-sort="ascending" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface whitespace-nowrap">
+                    <span data-design-text-token="label-md">優先順位</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">コード</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">会社名</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">手法</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">エントリー区分</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">現在値</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">株数</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">利確ライン</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">損切ライン</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">期限</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">直近20日下落率</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">利確儀式</span>
+                  </th>
+                  <th scope="col" class="px-gutter-xs py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">残差スコア</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="candidates-tbody" class="divide-y divide-light-outline-variant">
+                <!-- Row 1: 6758 ソニーグループ (B5) -->
+                <tr data-strategy="B5" onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=6758&#39;" class="candidate-row hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">1</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">6758</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">ソニーグループ</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <!-- COMPONENT: badge-b5 -->
+                    <span data-component-id="badge-b5" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-xs py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container font-label text-label-md font-semibold" data-design-text-token="label-md">引け買い</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">3,140</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">300株</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">3,420 (+8.9%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums font-semibold" data-design-text-token="mono-md">2,980 (-5.1%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">12/28 (10日)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-14.2%</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">82.4</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-1.85</span>
+                  </td>
+                </tr>
+
+                <!-- Row 2: 8035 東京エレクトロン (一目) -->
+                <tr data-strategy="一目" onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=8035&#39;" class="candidate-row hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">2</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">8035</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">東京エレクトロン</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <!-- COMPONENT: badge-ichimoku -->
+                    <span data-component-id="badge-ichimoku" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container border border-ichimoku/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-ichimoku" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">一目</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-xs py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-md font-semibold" data-design-text-token="label-md">寄り買いフォールバック</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">24,650</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">100株</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">26,800 (+8.7%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums font-semibold" data-design-text-token="mono-md">23,400 (-5.1%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">12/25 (8日)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-4.1%</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">76.0</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums" data-design-text-token="mono-md">+1.42</span>
+                  </td>
+                </tr>
+
+                <!-- Row 3: 9984 ソフトバンクグループ (残差) -->
+                <tr data-strategy="残差" onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=9984&#39;" class="candidate-row hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">3</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">9984</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">ソフトバンクグループ</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <!-- COMPONENT: badge-residual -->
+                    <span data-component-id="badge-residual" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-positive-container text-on-positive-container border border-positive/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-positive" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">残差</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-xs py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container font-label text-label-md font-semibold" data-design-text-token="label-md">引け買い</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">8,920</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">200株</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">9,650 (+8.2%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums font-semibold" data-design-text-token="mono-md">8,540 (-4.3%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">12/30 (12日)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-2.8%</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">88.5</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">+2.64</span>
+                  </td>
+                </tr>
+
+                <!-- Row 4: 7203 トヨタ自動車 (B5) -->
+                <tr data-strategy="B5" onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=7203&#39;" class="candidate-row hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">4</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">7203</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">トヨタ自動車</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span data-component-id="badge-b5" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-label text-label-md font-semibold" data-design-text-token="label-md">引け買い再提示</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">2,785</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">400株</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">3,010 (+8.1%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums font-semibold" data-design-text-token="mono-md">2,645 (-5.0%)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">12/28 (10日)</span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-11.6%</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">71.2</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-1.32</span>
+                  </td>
+                </tr>
+
+                <!-- Row 5: 6861 キーエンス (残差) -->
+                <tr data-strategy="残差" onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=6861&#39;" class="candidate-row hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">5</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">6861</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">キーエンス</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md whitespace-nowrap">
+                    <span data-component-id="badge-residual" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-gutter-xs rounded-sm bg-positive-container text-on-positive-container border border-positive/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-positive" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">残差</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-xs py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container font-label text-label-md font-semibold" data-design-text-token="label-md">引け買い</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">68,400</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">100株</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">73,200 (+7.0%)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums font-semibold" data-design-text-token="mono-md">65,900 (-3.7%)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">01/06 (14日)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative tabular-nums" data-design-text-token="mono-md">-1.5%</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">91.0</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-positive tabular-nums font-semibold" data-design-text-token="mono-md">+2.18</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- スマホ用：候補カードリスト (md未満で表示) -->
+        <div id="candidates-mobile" class="grid grid-cols-1 gap-gutter-md md:hidden">
+          <!-- Mobile Card 1 -->
+          <a href="../stock-chart/StockChart.html?code=6758" data-strategy="B5" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="candidate-card block p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant hover:bg-light-surface-container-low">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">1</span>
+                <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">6758</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ソニーグループ</h3>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span>
+                <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>
+              </span>
+            </header>
+            <div class="grid grid-cols-2 gap-gutter-sm py-gutter-sm border-y border-light-outline-variant">
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">現在値 / 株数</span>
+                <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">3,140 (300株)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">期限</span>
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12/28 (10営業日)</span>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">利確ライン</span>
+                <span class="font-mono text-mono-sm text-positive font-semibold tabular-nums" data-design-text-token="mono-sm">3,420 (+8.9%)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">損切ライン</span>
+                <span class="font-mono text-mono-sm text-negative font-semibold tabular-nums" data-design-text-token="mono-sm">2,980 (-5.1%)</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+              <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">20日: -14.2%</span>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">利確儀式: 82.4</span>
+              <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">残差: -1.85</span>
+            </div>
+          </a>
+
+          <!-- Mobile Card 2 -->
+          <a href="../stock-chart/StockChart.html?code=8035" data-strategy="一目" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="candidate-card block p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant hover:bg-light-surface-container-low">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">2</span>
+                <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">8035</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">東京エレクトロン</h3>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container border border-ichimoku/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-ichimoku" aria-hidden="true"></span>
+                <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">一目</span>
+              </span>
+            </header>
+            <div class="grid grid-cols-2 gap-gutter-sm py-gutter-sm border-y border-light-outline-variant">
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">現在値 / 株数</span>
+                <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">24,650 (100株)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">期限</span>
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12/25 (8営業日)</span>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">利確ライン</span>
+                <span class="font-mono text-mono-sm text-positive font-semibold tabular-nums" data-design-text-token="mono-sm">26,800 (+8.7%)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">損切ライン</span>
+                <span class="font-mono text-mono-sm text-negative font-semibold tabular-nums" data-design-text-token="mono-sm">23,400 (-5.1%)</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+              <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">20日: -4.1%</span>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">利確儀式: 76.0</span>
+              <span class="font-mono text-mono-sm text-positive tabular-nums" data-design-text-token="mono-sm">残差: +1.42</span>
+            </div>
+          </a>
+
+          <!-- Mobile Card 3 -->
+          <a href="../stock-chart/StockChart.html?code=9984" data-strategy="残差" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="candidate-card block p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant hover:bg-light-surface-container-low">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-surface-container font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">3</span>
+                <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">9984</span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ソフトバンクグループ</h3>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-positive-container text-on-positive-container border border-positive/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-positive" aria-hidden="true"></span>
+                <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">残差</span>
+              </span>
+            </header>
+            <div class="grid grid-cols-2 gap-gutter-sm py-gutter-sm border-y border-light-outline-variant">
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">現在値 / 株数</span>
+                <span class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">8,920 (200株)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">期限</span>
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12/30 (12営業日)</span>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">利確ライン</span>
+                <span class="font-mono text-mono-sm text-positive font-semibold tabular-nums" data-design-text-token="mono-sm">9,650 (+8.2%)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label text-label-sm text-light-on-surface-variant block" data-design-text-token="label-sm">損切ライン</span>
+                <span class="font-mono text-mono-sm text-negative font-semibold tabular-nums" data-design-text-token="mono-sm">8,540 (-4.3%)</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+              <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">20日: -2.8%</span>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">利確儀式: 88.5</span>
+              <span class="font-mono text-mono-sm text-positive tabular-nums" data-design-text-token="mono-sm">残差: +2.64</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- セクション2：保有中ポジション一覧 -->
+      <section aria-labelledby="positions-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 id="positions-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">保有中ポジション一覧</h2>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-sm rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">15分遅延 (15:20取得)</span>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">評価損益合計</span>
+            <span class="font-mono text-mono-md font-semibold text-positive tabular-nums" data-design-text-token="mono-md">+97,300円</span>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto rounded-md border border-light-outline-variant bg-light-surface">
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">銘柄</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">会社名</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">手法</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">エントリー区分</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">エントリー日時・価格</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">含み損益 (15分遅延)</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">利確 / 損切までの距離</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">残り日数</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=6501&#39;" class="hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">6501</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">日立製作所</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-positive-container text-on-positive-container border border-positive/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-positive" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">残差</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-md font-semibold" data-design-text-token="label-md">寄り買いフォールバック</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12/09 09:00 / 3,640</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-positive tabular-nums" data-design-text-token="mono-md">+84,000円 (+4.62%)</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-md">
+                      <span class="font-mono text-mono-sm text-positive tabular-nums" data-design-text-token="mono-sm">利確まで +3.8%</span>
+                      <span class="text-light-outline-variant">/</span>
+                      <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">損切まで -7.2%</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">残り 4日</span>
+                  </td>
+                </tr>
+
+                <tr onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=8306&#39;" class="hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">8306</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">三菱UFJフィナンシャル・グループ</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container border border-ichimoku/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-ichimoku" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">一目</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container font-label text-label-md font-semibold" data-design-text-token="label-md">引け買い</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12/11 15:30 / 1,825</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-positive tabular-nums" data-design-text-token="mono-md">+31,500円 (+2.15%)</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-md">
+                      <span class="font-mono text-mono-sm text-positive tabular-nums" data-design-text-token="mono-sm">利確まで +5.4%</span>
+                      <span class="text-light-outline-variant">/</span>
+                      <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">損切まで -6.1%</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">残り 7日</span>
+                  </td>
+                </tr>
+
+                <tr onclick="window.location.href=&#39;../stock-chart/StockChart.html?code=4063&#39;" class="hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">4063</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-body text-body-md font-medium text-light-on-surface" data-design-text-token="body-md">信越化学工業</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20">
+                      <span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span>
+                      <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-label text-label-md font-semibold" data-design-text-token="label-md">引け買い再提示</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12/05 15:30 / 5,480</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md font-semibold text-negative tabular-nums" data-design-text-token="mono-md">-18,200円 (-1.48%)</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-md">
+                      <span class="font-mono text-mono-sm text-positive tabular-nums" data-design-text-token="mono-sm">利確まで +9.1%</span>
+                      <span class="text-light-outline-variant">/</span>
+                      <span class="font-mono text-mono-sm text-negative tabular-nums" data-design-text-token="mono-sm">損切まで -3.2%</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <span class="font-mono text-mono-md text-negative font-semibold tabular-nums" data-design-text-token="mono-md">残り 2日</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- セクション3：手法説明カード3枚 -->
+      <section aria-labelledby="strategies-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="strategies-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">トレード手法ロジック</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- カード1：B5 -->
+          <!-- COMPONENT: card-outlined -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span>
+                  <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>
+                </span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ストレス逆張り</h3>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">20日下落</span>
+            </header>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              市場ストレス局面で直近20日で大きく下げた銘柄を抽出し、売られ過ぎからの自律反発を狙います。
+            </p>
+          </article>
+
+          <!-- カード2：一目 -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container border border-ichimoku/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-ichimoku" aria-hidden="true"></span>
+                  <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">一目</span>
+                </span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">雲上押し目</h3>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5日押し目</span>
+            </header>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              平時に雲上の直近5日の押し目を拾い、上昇トレンドの継続局面における順張りエントリーを行います。
+            </p>
+          </article>
+
+          <!-- カード3：残差 -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-positive-container text-on-positive-container border border-positive/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-positive" aria-hidden="true"></span>
+                  <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">残差</span>
+                </span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">相対モメンタム</h3>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">60日強さ</span>
+            </header>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+              過去60日の相対的強さ（セクター・市場要因を除外した超過リターン）が高い銘柄を厳選します。
+            </p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const rows = document.querySelectorAll('.candidate-row');
+      const cards = document.querySelectorAll('.candidate-card');
+      const countEl = document.getElementById('candidate-count');
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const selected = btn.getAttribute('data-filter');
+
+          filterButtons.forEach(function (b) {
+            b.className = 'filter-btn px-gutter-md py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change';
+          });
+          btn.className = 'filter-btn px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+
+          let visibleCount = 0;
+          rows.forEach(function (row) {
+            const match = selected === 'ALL' || row.getAttribute('data-strategy') === selected;
+            row.hidden = !match;
+            if (match) visibleCount++;
+          });
+
+          cards.forEach(function (card) {
+            const match = selected === 'ALL' || card.getAttribute('data-strategy') === selected;
+            card.hidden = !match;
+          });
+
+          if (countEl) countEl.textContent = String(visibleCount);
+        });
+      });
+
+      const refreshBtn = document.getElementById('manual-refresh-btn');
+      const timeEl = document.getElementById('last-updated-time');
+      if (refreshBtn && timeEl) {
+        refreshBtn.addEventListener('click', function () {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          timeEl.textContent = hh + ':' + mm + ':' + ss;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

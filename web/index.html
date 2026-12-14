@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A案チーム インジケーター</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root{font-family:Geist,"Yu Gothic UI",Meiryo,sans-serif;color:#131722;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;--line:#e0e3eb;--muted:#5d606b;--subtle:#f8f9fd;--surface:#f0f3fa;--blue:#2962ff;--green:#067d6a;--red:#d92638;--amber:#d97706}
+    *{box-sizing:border-box}body{margin:0;min-width:320px;font-size:14px}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.mono,.number{font-family:"Geist Mono",Consolas,monospace;font-variant-numeric:tabular-nums}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}.shell{max-width:1440px;margin:0 auto;padding:0 20px}
+    .topbar{position:sticky;top:0;z-index:5;height:64px;background:#fff;border-bottom:1px solid var(--line)}.topbar-inner{height:100%;display:flex;align-items:center;gap:30px}.brand{font:700 19px "Space Grotesk",sans-serif;white-space:nowrap}.brand-mark{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:8px;border-radius:6px;background:#003cbc;color:white;font-size:12px}.nav{height:100%;display:flex;gap:4px}.nav button{height:100%;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-weight:600}.nav button.active{border-bottom-color:#003cbc;color:#003cbc}.spacer{flex:1}.status{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}.button{border:1px solid var(--line);border-radius:6px;background:#fff;padding:8px 12px;color:#131722;font-weight:600;transition:background .1s}.button:hover{background:var(--subtle)}.button.primary{color:#fff;background:#003cbc;border-color:#003cbc}.button.small{font-size:12px;padding:6px 9px}.main{padding-top:24px;padding-bottom:48px}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.page-head h1{font:700 26px/1.2 "Space Grotesk","Yu Gothic UI",sans-serif;margin:5px 0 0}.page-head p{margin:6px 0 0;color:var(--muted);font-size:13px}.head-actions{display:flex;align-items:center;gap:8px}.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:var(--subtle);font-size:11px;color:var(--muted);white-space:nowrap}.stress-pill{font-weight:600}.stress-pill.high{color:var(--red);background:#feecee;border-color:#f8c7ce}.stress-pill.low{color:var(--green);background:#e6f5f2;border-color:#c3e8df}
+    .grid{display:grid;gap:16px}.summary-grid{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:20px}.card{border:1px solid var(--line);border-radius:6px;background:#fff}.metric{padding:15px 16px;min-height:100px}.metric-label{font-size:12px;color:var(--muted);font-weight:500}.metric-value{font:600 23px/1.2 "Geist Mono",monospace;margin-top:12px;letter-spacing:-.4px}.metric-foot{font-size:11px;color:var(--muted);margin-top:5px}.section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.section-head h2{margin:0;font:600 17px "Space Grotesk","Yu Gothic UI",sans-serif}.section-head .sub{font-size:12px;color:var(--muted)}.panel{padding:17px}.two-col{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}.chart-card{min-height:260px}.chart-area{height:220px;position:relative}.method-total{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.method-total:last-child{border-bottom:0}.method-total strong{font:500 14px "Geist Mono",monospace}.method-total span{font-size:12px;color:var(--muted)}
+    .method-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}.method-badge.B5{color:#9e1420;background:#feecee}.method-badge.一目{color:#0039b5;background:#ebf1ff}.method-badge.残差{color:#055c4d;background:#e6f5f2}
+    .entry-tag{display:inline-block;padding:5px 8px;border-radius:4px;background:#f0f3fa;color:#4b5b99;font-size:11px;font-weight:600}.entry-tag.today_close{background:#e8ecf5;color:#003cbc}.entry-tag.tomorrow_open_fallback{background:#fef3c7;color:#78350f}.entry-tag.closing_reprompt{background:#e6f5f2;color:#055c4d}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:6px}.data-table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}.data-table th{padding:10px 12px;background:var(--subtle);color:var(--muted);font-size:11px;font-weight:600;border-bottom:1px solid var(--line)}.data-table td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:12px}.data-table tbody tr:last-child td{border-bottom:0}.data-table tbody tr:hover{background:var(--subtle)}.data-table tbody tr.clickable-row{cursor:pointer}.data-table tbody tr.clickable-row:hover{background:#ebf1ff}.stock-code{font:600 13px "Geist Mono",monospace;color:#003cbc}.stock-name{font-weight:600}.stock-cell{display:flex;align-items:center;gap:9px}.rank{color:var(--muted);font:500 12px "Geist Mono",monospace}.reason{color:var(--muted);font-size:11px}.table-link{color:#003cbc;font-weight:600;cursor:pointer}.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+    .strategy{padding:16px}.strategy-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.strategy h3{margin:0;font-size:15px}.strategy p{margin:0;color:var(--muted);font-size:12px;line-height:1.75}.strategy .rule{padding-top:10px;margin-top:10px;border-top:1px solid var(--line);font:11px/1.7 "Geist Mono",monospace;color:#5d606b}
+    .chart-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.chart-main{min-width:0}.chart-titlebar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.chart-titlebar h2{font-size:16px;margin:0}.chart-box{height:500px;min-width:0}.detail-panel{padding:17px}.detail-symbol{font:600 24px "Geist Mono",monospace}.detail-name{color:var(--muted);margin-top:3px}.detail-price{font:600 25px "Geist Mono",monospace;margin-top:20px}.detail-change{font:500 13px "Geist Mono",monospace;margin-top:5px}.detail-list{margin-top:20px}.detail-row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.detail-row span:first-child{color:var(--muted)}.detail-row span:last-child{font-family:"Geist Mono",monospace;text-align:right}.risk-note{margin-top:16px;padding:10px;border-radius:4px;background:#f8f9fd;color:var(--muted);font-size:11px;line-height:1.6}
+    .alerts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.alert{padding:12px;border:1px solid var(--line);border-radius:6px}.alert-title{font-size:12px;font-weight:600}.alert-detail{font-size:11px;color:var(--muted);margin-top:5px}
+    .modal-backdrop{position:fixed;inset:0;z-index:10;background:#13172266;display:grid;place-items:center;padding:20px}.modal{width:min(480px,100%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}.modal h2{margin:0 0 16px;font:600 19px "Space Grotesk",sans-serif}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%;padding:9px;border:1px solid var(--line);border-radius:4px;background:#fff}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.hidden{display:none!important}.error-box{padding:14px;border:1px solid #f8c7ce;background:#feecee;color:#9e1420;border-radius:6px;font-size:13px;white-space:pre-wrap}
+    @media(max-width:1100px){.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.chart-layout{grid-template-columns:minmax(0,1fr) 290px}.chart-box{height:420px}}
+    @media(max-width:760px){.shell{padding:0 12px}.topbar{height:auto}.topbar-inner{flex-wrap:wrap;gap:0;min-height:58px}.brand{padding:14px 0}.nav{order:3;width:100%;height:44px}.nav button{flex:1;padding:0 6px;font-size:12px}.status{font-size:10px;gap:5px}.status .last-update{display:none}.head-actions{flex-wrap:wrap;justify-content:flex-end}.page-head{align-items:flex-start;flex-direction:column}.page-head h1{font-size:22px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;min-height:88px}.metric-value{font-size:20px;margin-top:9px}.two-col,.three-col{grid-template-columns:1fr}.alerts{grid-template-columns:1fr}.chart-layout{grid-template-columns:1fr}.chart-box{height:360px}.chart-titlebar{align-items:flex-start;gap:8px}.data-table{min-width:1040px}.section{margin-top:18px}.main{padding-top:18px}.panel{padding:13px}}
+    @media(max-width:390px){.status .delay-text{display:none}.head-actions .pill{font-size:10px}.metric-value{font-size:18px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#" aria-label="A案チーム ホーム"><span class="brand-mark">A</span>A案チーム</a>
+      <nav class="nav" aria-label="メインナビゲーション">
+        <button data-view="dashboard">ダッシュボード</button>
+        <button data-view="candidates" class="active">候補一覧</button>
+        <button data-view="chart">銘柄チャート</button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="status"><span class="status-dot"></span><span class="delay-text">約15分遅延</span><span class="last-update" id="last-update">取得待ち</span></div>
+      <button class="button small" id="refresh-button">更新</button>
+    </div>
+  </header>
+  <main class="shell main">
+    <div id="app"><div class="card empty">データを読み込んでいます…</div></div>
+  </main>
+  <div id="modal-root"></div>
+  <script>
+    const state = {data:null, view:"candidates", selected:null, chart:null, monthChart:null, chartResize:null};
+    const names = {today_close:"引け買い", tomorrow_open_fallback:"寄り買い", closing_reprompt:"引け買い再提示"};
+    const entryLabels = {today_close:"今日の引け買い候補", tomorrow_open_fallback:"寄り買い候補", closing_reprompt:"引け買い再提示候補"};
+    function entryTypeOptions(selected) {
+      return Object.keys(names).map(key=>`<option value="${key}" ${key===selected?"selected":""}>${names[key]}</option>`).join("");
+    }
+    function toLocalInput(value) {
+      if(!value) return "";
+      const date = new Date(value);
+      if(Number.isNaN(date.getTime())) return "";
+      const local = new Date(date.getTime() - date.getTimezoneOffset()*60000);
+      return local.toISOString().slice(0,16);
+    }
+    const books = {real:"実エントリー枠", paper:"ペーパー枠"};
+    const yen = value => value == null ? "—" : "¥" + Math.round(Number(value)).toLocaleString("ja-JP");
+    const pct = value => value == null ? "—" : (Number(value) >= 0 ? "+" : "") + (Number(value)*100).toFixed(2) + "%";
+    const amount = value => (Number(value) >= 0 ? "+" : "") + yen(value);
+    const dateText = value => value ? String(value).slice(0,10).replaceAll("-","/") : "—";
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const fmtDateTime = value => value ? new Date(value).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}) : "—";
+    const colorClass = n => Number(n) > 0 ? "positive" : Number(n) < 0 ? "negative" : "";
+
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => {
+      state.view = button.dataset.view;
+      render();
+    }));
+    document.getElementById("refresh-button").addEventListener("click", () => loadData(true));
+
+    async function request(url, options) {
+      const response = await fetch(url, options);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "リクエストに失敗しました");
+      return body;
+    }
+    async function loadData(force=false) {
+      const button = document.getElementById("refresh-button");
+      button.disabled = true; button.textContent = "更新中…";
+      try {
+        state.data = await request(force ? "/api/refresh" : "/api/data");
+        document.getElementById("last-update").textContent = "取得 " + fmtDateTime(state.data.updated_at);
+        render();
+      } catch(error) {
+        document.getElementById("app").innerHTML = `<div class="error-box">データ取得エラー\n${safe(error.message)}\n\nネットワーク接続と data/nikkei225.csv を確認してください。</div>`;
+      } finally { button.disabled=false; button.textContent="更新"; }
+    }
+    async function updateEntryStatus(id, status) {
+      try {
+        await request("/api/entry-candidates", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id, status})});
+        await loadData(false);
+      } catch(error) {
+        alert(error.message);
+      }
+    }
+    async function saveEntryEdit(kind, id, form) {
+      const entry_type = form.get("entry_type");
+      const entry_price = Number(form.get("entry_price"));
+      const entry_at_raw = form.get("entry_at");
+      if(!names[entry_type]) {alert("エントリー区分を選んでください。");return;}
+      if(!Number.isFinite(entry_price)||entry_price<=0){alert("正のエントリー価格を入力してください。");return;}
+      if(!entry_at_raw){alert("エントリー日時を入力してください。");return;}
+      const entry_at = new Date(entry_at_raw).toISOString();
+      try {
+        if(kind==="candidate") {
+          await request("/api/entry-candidates", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"update", id, entry_type, entry_price, entry_at})});
+        } else {
+          await request("/api/positions", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"update", id, entry_type, entry_price, entry_at})});
+        }
+        document.getElementById("modal-root").innerHTML="";
+        await loadData(true);
+      } catch(error) {
+        alert(error.message);
+      }
+    }
+    async function setBuyListEntryType(entry_type) {
+      const tickers = (state.data.buy_list||[]).map(row=>row.ticker);
+      if(!tickers.length){alert("今日買うリストが空です。");return;}
+      const label = names[entry_type]||entry_type;
+      if(!confirm(`買うリスト ${tickers.length}銘柄のエントリー区分を「${label}」に変更しますか？\n実エントリー候補の記録と保有中ポジションにも反映します。`)) return;
+      try {
+        await request("/api/entry-candidates", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"set_entry_type_for_tickers", tickers, entry_type})});
+        await loadData(true);
+      } catch(error) {
+        alert(error.message);
+      }
+    }
+    function showEntryEditModal(kind, id) {
+      let source=null;
+      if(kind==="candidate") source=(state.data.entry_candidates||[]).find(row=>row.id===id);
+      else source=(state.data.positions||[]).find(row=>row.id===id);
+      if(!source){alert("対象レコードが見つかりません。");return;}
+      const selected=source.entry_type||"today_close";
+      const price=source.entry_price ?? "";
+      const when=toLocalInput(source.entry_at) || toLocalInput(new Date().toISOString());
+      document.getElementById("modal-root").innerHTML=`<div class="modal-backdrop"><form class="modal" id="entry-edit-form"><h2>エントリー内容を修正</h2>
+        <p class="risk-note" style="margin-top:0">${safe(source.code)} ${safe(source.name)} · ${kind==="candidate"?"実エントリー候補":"保有ポジション"}</p>
+        <div class="form-grid">
+          <div class="field full"><label>エントリー区分</label><select name="entry_type">${entryTypeOptions(selected)}</select></div>
+          <div class="field"><label>エントリー価格</label><input name="entry_price" type="number" step="0.1" min="0.1" value="${safe(price)}" required></div>
+          <div class="field"><label>エントリー日時</label><input name="entry_at" type="datetime-local" value="${safe(when)}" required></div>
+        </div>
+        <div class="risk-note">区分・価格・日時の変更は、同じ銘柄の実エントリー候補記録と保有中ポジションの両方に反映されます。価格を変えると利確・損切も再計算します。</div>
+        <div class="modal-actions"><button type="button" class="button" id="cancel-modal">キャンセル</button><button class="button primary">保存</button></div></form></div>`;
+      document.getElementById("cancel-modal").onclick=()=>document.getElementById("modal-root").innerHTML="";
+      document.getElementById("entry-edit-form").onsubmit=async event=>{
+        event.preventDefault();
+        await saveEntryEdit(kind, id, new FormData(event.currentTarget));
+      };
+    }
+    async function saveAccount() {
+      const cash=Number(document.getElementById("account-cash").value);
+      const margin=Number(document.getElementById("account-margin").value);
+      if(!Number.isFinite(cash)||!Number.isFinite(margin)||cash<0||margin<0){alert("0以上の金額を入力してください。");return;}
+      try {
+        await request("/api/account", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({cash, margin_limit:margin})});
+        await loadData(true);
+      } catch(error) {
+        alert(error.message);
+      }
+    }
+    async function seedPaper() {
+      try {
+        await request("/api/positions", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"seed_paper"})});
+        await loadData(true);
+      } catch(error) {
+        alert(error.message);
+      }
+    }
+    async function deletePosition(id) {
+      if(!confirm("この保有ポジションを削除しますか？"))return;
+      try {
+        await request("/api/positions", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"delete", id})});
+        await loadData(true);
+      } catch(error) {
+        alert(error.message);
+      }
+    }
+    async function refreshPrices() {
+      try {
+        const quote = await request("/api/prices");
+        if (!state.data) return;
+        Object.assign(state.data.prices, quote.prices);
+        for (const position of state.data.positions) {
+          if (quote.prices[position.ticker] != null && !position.closed_at) {
+            position.current_price = quote.prices[position.ticker];
+            position.unrealized_pnl = (position.current_price - position.entry_price) * position.shares;
+            position.pnl_percent = position.current_price / position.entry_price - 1;
+            position.time_stop_due = position.method==="残差"&&position.sessions_held>=10&&position.pnl_percent<0;
+            position.stop_loss_hit = position.current_price<=position.stop_loss;
+            position.take_profit_hit = Boolean(position.take_profit&&position.current_price>=position.take_profit);
+          }
+        }
+        const open = state.data.positions.filter(position=>!position.closed_at);
+        state.data.summary.capital_used = open.reduce((total,position)=>total+position.shares*position.current_price,0);
+        state.data.summary.total_pnl = state.data.positions.reduce((total,position)=>total+(position.closed_at?Number(position.realized_pnl||0):Number(position.unrealized_pnl||0)),0);
+        for (const method of Object.keys(state.data.method_pnl)) state.data.method_pnl[method]=0;
+        for (const item of Object.values(state.data.entry_type_pnl)) {item.count=0;item.pnl=0;}
+        for (const position of state.data.positions) {
+          const pnl=position.closed_at?Number(position.realized_pnl||0):Number(position.unrealized_pnl||0);
+          state.data.method_pnl[position.method]=(state.data.method_pnl[position.method]||0)+pnl;
+          if(state.data.entry_type_pnl[position.entry_type]) {
+            state.data.entry_type_pnl[position.entry_type].count++;
+            state.data.entry_type_pnl[position.entry_type].pnl+=pnl;
+          }
+        }
+        document.getElementById("last-update").textContent = "価格取得 " + fmtDateTime(quote.fetched_at);
+        render();
+      } catch(error) {
+        document.getElementById("last-update").textContent = "価格更新エラー";
+        console.error(error);
+      }
+    }
+    function setView(view) {
+      state.view=view;
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active",button.dataset.view===view));
+      render();
+    }
+    function head(title, subtitle, actions="") {
+      const d=state.data;
+      return `<div class="page-head"><div><div class="eyebrow">A-TEAM INDICATOR / ${safe(d?.as_of?.slice(0,10) || "")}</div><h1>${title}</h1><p>${subtitle}</p></div><div class="head-actions"><span class="pill stress-pill ${d?.market_stress>0.05?"high":"low"}">市場ストレス ${pct(d?.market_stress)} · ${d?.market_stress>0.05?"ストレス局面":"平時"}</span>${actions}</div></div>`;
+    }
+    function metric(label,value,foot="",tone="") {return `<article class="card metric"><div class="metric-label">${label}</div><div class="metric-value ${tone}">${value}</div>${foot?`<div class="metric-foot">${foot}</div>`:""}</article>`}
+    function methodBadge(method) {return `<span class="method-badge ${safe(method)}">${safe(method)}</span>`}
+    function entryBadge(type) {return `<span class="entry-tag ${safe(type)}">${safe(names[type]||type)}</span>`}
+    function conditionMissTable(rows) {
+      if(!rows.length) return `<div class="empty">条件未達の参考銘柄はありません。</div>`;
+      return `<div class="table-wrap"><table class="data-table"><thead><tr><th>銘柄</th><th>手法</th><th>現在値</th><th>20日</th><th>利確儀式</th><th>60日相関</th><th>扱い</th></tr></thead><tbody>${rows.map(r=>`<tr>
+        <td><div class="stock-code">${safe(r.code)}</div><div class="stock-name">${safe(r.name)}</div></td>
+        <td>${methodBadge(r.method)}</td><td class="number">${yen(state.data.prices?.[r.ticker] ?? r.price)}</td><td class="number">${pct(r.return20)}</td><td class="number">${Number(r.ritual).toFixed(2)}</td><td class="number">${Number(r.correlation).toFixed(3)}</td><td class="reason">利確儀式≤0.6 · 参考（フォールバックではありません）</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    function fallbackTable(rows) {
+      if(!rows.length) return `<div class="empty">前営業日の未確認エントリー候補はありません。</div>`;
+      return `<div class="table-wrap"><table class="data-table"><thead><tr><th>候補日</th><th>銘柄</th><th>手法</th><th>株数</th><th>前日終値</th><th>利確</th><th>損切</th><th>期限</th><th>状態</th><th>操作</th></tr></thead><tbody>${rows.map(r=>`<tr>
+        <td class="number">${dateText(r.date)}</td>
+        <td><div class="stock-code">${safe(r.code)}</div><div class="stock-name">${safe(r.name)}</div><div class="table-link" data-chart="${safe(r.ticker)}">チャートを見る →</div></td>
+        <td>${methodBadge(r.method)}</td><td class="number">${Number(r.shares).toLocaleString()}株</td><td class="number">${yen(r.previous_close)}</td><td class="number">${r.take_profit?yen(r.take_profit):"—"}</td><td class="number negative">${yen(r.stop_loss)}</td><td class="number">${dateText(r.expiry_date)}</td><td><span class="entry-tag">未確認</span></td>
+        <td><button class="button small entry-status" data-id="${safe(r.id)}" data-status="filled">約定</button> <button class="button small entry-status" data-id="${safe(r.id)}" data-status="skipped">見送り</button></td></tr>`).join("")}</tbody></table></div>`;
+    }
+    function entryRecordTable(rows) {
+      if(!rows.length) return `<div class="empty">実エントリー候補の記録はありません。</div>`;
+      const labels={unconfirmed:"未確認",filled:"約定",skipped:"見送り"};
+      return `<div class="table-wrap"><table class="data-table"><thead><tr><th>候補日</th><th>銘柄</th><th>手法</th><th>区分</th><th>株数</th><th>価格</th><th>日時</th><th>利確</th><th>損切</th><th>期限</th><th>状態</th><th>操作</th></tr></thead><tbody>${rows.map(r=>`<tr>
+        <td class="number">${dateText(r.date)}</td>
+        <td><div class="stock-code">${safe(r.code)}</div><div class="stock-name">${safe(r.name)}</div></td>
+        <td>${methodBadge(r.method)}</td>
+        <td>${entryBadge(r.entry_type||"today_close")}</td>
+        <td class="number">${Number(r.shares).toLocaleString()}株</td>
+        <td class="number">${yen(r.entry_price)}</td>
+        <td class="number">${r.entry_at?fmtDateTime(r.entry_at):"—"}</td>
+        <td class="number">${r.take_profit?yen(r.take_profit):"—"}</td>
+        <td class="number negative">${yen(r.stop_loss)}</td>
+        <td class="number">${dateText(r.expiry_date)}</td>
+        <td><span class="entry-tag">${labels[r.status]||safe(r.status)}</span></td>
+        <td><button class="button small edit-entry" data-kind="candidate" data-id="${safe(r.id)}">修正</button></td></tr>`).join("")}</tbody></table></div>`;
+    }
+    function buySummary(totals) {
+      const real=totals.real||totals, paper=totals.paper||{};
+      const slots=real.slots??totals.slots??0, used=real.slots_used??totals.slots_used??0;
+      return `<div class="grid summary-grid">
+        ${metric("実枠・買う銘柄数",`${used} <small>/ ${slots}枠</small>`,`実保有 ${real.open_count??0} · ペーパーは別枠`)}
+        ${metric("合計金額",yen(totals.total_amount),"実枠買うリストの概算")}
+        ${metric("全部損切-5%の想定損失",`<span class="negative">-${yen(totals.total_risk)}</span>`,"全銘柄が損切に達した場合")}
+        ${metric("実枠・実行後の残り",yen(real.remaining_after??totals.remaining_after),"実枠の残り建てられる金額から控除後")}
+        ${metric("実枠・建玉合計",yen(real.holdings_value??totals.holdings_value),`残り ${yen(real.capacity??totals.capacity)} · 上限 ${yen(totals.margin_limit)}`)}
+        ${metric("ペーパー枠・建玉合計",yen(paper.holdings_value||0),`空き ${paper.slots??10}枠 · 残り ${yen(paper.capacity??totals.margin_limit)}`)}
+      </div>`;
+    }
+    function buyListTable(rows) {
+      if(!rows.length) return `<div class="card empty">今日買う銘柄はありません。空き枠と残り建てられる金額を確認してください。</div>`;
+      return `<div class="table-wrap"><table class="data-table"><thead><tr><th>順位</th><th>銘柄</th><th>手法</th><th>エントリー区分</th><th>株数</th><th>概算金額</th><th>利確</th><th>損切</th><th>期限</th><th>買うタイミング</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="clickable-row" data-chart="${safe(r.ticker)}" title="チャートを開く">
+        <td class="rank">${String(i+1).padStart(2,"0")}</td>
+        <td><div class="stock-code">${safe(r.code)}</div><div class="stock-name">${safe(r.name)}</div><div class="table-link">チャートを見る →</div></td>
+        <td>${methodBadge(r.method)}</td><td>${entryBadge(r.entry_type)}</td>
+        <td class="number">${Number(r.shares).toLocaleString()}株</td><td class="number">${yen(r.amount)}</td>
+        <td class="number">${r.take_profit?yen(r.take_profit):"—"}</td><td class="number negative">${yen(r.stop_loss)}</td>
+        <td class="number">${dateText(r.expiry_date)}</td><td class="reason">${safe(r.timing)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    function buySkippedTable(rows) {
+      if(!rows.length) return `<div class="empty">枠不足・残金不足で見送る候補はありません。</div>`;
+      return `<div class="table-wrap"><table class="data-table"><thead><tr><th>銘柄</th><th>手法</th><th>エントリー区分</th><th>株数</th><th>概算金額</th><th>現在値</th><th>見送り理由</th></tr></thead><tbody>${rows.map(r=>`<tr>
+        <td><div class="stock-code">${safe(r.code)}</div><div class="stock-name">${safe(r.name)}</div></td>
+        <td>${methodBadge(r.method)}</td><td>${entryBadge(r.entry_type)}</td>
+        <td class="number">${Number(r.shares).toLocaleString()}株</td><td class="number">${yen(r.amount)}</td><td class="number">${yen(r.price)}</td>
+        <td class="reason">${safe(r.skip_reason)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    function accountPanel() {
+      const t=state.data.buy_totals||{}, real=t.real||t, paper=t.paper||{};
+      return `<div class="card panel"><div class="form-grid">
+        <div class="field"><label>元本（現金）</label><input id="account-cash" type="number" step="10000" min="0" value="${Number(t.cash||0)}"></div>
+        <div class="field"><label>信用建玉上限（実枠・ペーパー枠それぞれに適用）</label><input id="account-margin" type="number" step="10000" min="0" value="${Number(t.margin_limit||0)}"></div>
+      </div>
+      <div class="detail-list">
+        ${detailRow("実枠・建玉合計",yen(real.holdings_value??t.holdings_value))}
+        ${detailRow("実枠・残り建てられる金額",yen(real.capacity??t.capacity))}
+        ${detailRow("実枠・空き枠",`${real.slots??t.slots??0} / ${10}`)}
+        ${detailRow("実枠・レバレッジ", (real.leverage??t.leverage)==null?"—":Number(real.leverage??t.leverage).toFixed(2)+"倍")}
+        ${detailRow("ペーパー枠・建玉合計",yen(paper.holdings_value||0))}
+        ${detailRow("ペーパー枠・残り建てられる金額",yen(paper.capacity??t.margin_limit))}
+        ${detailRow("ペーパー枠・空き枠",`${paper.slots??10} / 10`)}
+        ${detailRow("ペーパー枠・レバレッジ", paper.leverage==null?"—":Number(paper.leverage).toFixed(2)+"倍")}
+      </div>
+      <div class="head-actions" style="margin-top:14px"><button class="button primary small" id="save-account">資金設定を保存</button></div></div>`;
+    }
+    function candidateScreen() {
+      const d=state.data;
+      const buy=d.buy_list||[], skipped=d.buy_skipped||[], totals=d.buy_totals||{};
+      const fallback=d.fallback_candidates||[];
+      const conditionMisses=d.condition_misses||[];
+      const entryRecords=d.entry_candidates||[];
+      const positions=d.positions||[];
+      const open=positions.filter(p=>!p.closed_at);
+      const real=open.filter(p=>p.book!=="paper");
+      const paper=open.filter(p=>p.book==="paper");
+      const fallbackTitle=fallback.length&&fallback[0].entry_type==="closing_reprompt"?"引け買い再提示候補":"寄り買い候補";
+      const fallbackTarget=fallback.length?dateText(fallback[0].target_date):"—";
+      return `${head("エントリー候補一覧","判定時刻 "+fmtDateTime(d.as_of)+" · 価格・損益はYahoo Financeの約15分遅延価格です.",`<button class="button small primary" id="add-position">保有を記録</button>`)}
+        <section class="section"><div class="section-head"><h2>今日買うリスト（実枠）</h2><span class="sub">${buy.length}銘柄 · 実空き枠 ${totals.real?.slots??totals.slots??0} · 実残り ${yen(totals.real?.capacity??totals.capacity)} · ペーパーは別枠</span></div>
+          ${buySummary(totals)}
+          <div class="risk-note" style="margin:0 0 12px">買うリストは実エントリー枠だけを使います。ペーパー保有は実枠の空き・建玉・残り金額に影響しません。買うタイミング: 寄り買いフォールバックは 08:00 MYT（09:00 JST）寄り、引け買いは 14:30 MYT（15:30 JST）引け。</div>
+          ${buyListTable(buy)}
+        </section>
+        <section class="section"><div class="section-head"><h2>資金設定</h2><span class="sub">元本・信用建玉上限を変えると買うリストを再計算します</span></div>${accountPanel()}</section>
+        <section class="section"><div class="section-head"><h2>${fallbackTitle}</h2><span class="sub">${fallback.length}銘柄 · 対象 ${fallbackTarget} · 状態を更新すると買うリストから外れます</span></div>${fallbackTable(fallback)}</section>
+        <section class="section"><div class="section-head"><h2>候補一覧（参考）</h2><span class="sub">${skipped.length}銘柄 · 空き枠・残金に入らなかった候補</span></div>${buySkippedTable(skipped)}</section>
+        <section class="section"><div class="section-head"><h2>条件未達（参考）</h2><span class="sub">${conditionMisses.length}銘柄 · 利確儀式≤0.6 · フォールバックではありません</span></div>${conditionMissTable(conditionMisses)}</section>
+        <section class="section"><div class="section-head"><h2>実エントリー候補の記録</h2><span class="sub">${entryRecords.length}件 · 未確認／約定／見送り · 区分・日時・価格は本人が修正可</span>
+          <div class="head-actions"><button class="button small" id="buy-list-to-open">買うリストを寄り買いに</button><button class="button small" id="buy-list-to-close">買うリストを引け買いに</button></div>
+        </div>${entryRecordTable(entryRecords)}</section>
+        <section class="section"><div class="section-head"><h2>保有中ポジション</h2><span class="sub">実 ${real.length}/10 · 建玉 ${yen(totals.real?.holdings_value??totals.holdings_value)} · ペーパー ${paper.length}/10 · 建玉 ${yen(totals.paper?.holdings_value||0)}</span><button class="button small" id="seed-paper">ペーパー初期データを登録</button></div>
+          <div class="section-head" style="margin-top:14px"><h3 style="margin:0;font-size:14px">実エントリー枠</h3><span class="sub">${real.length}銘柄</span></div>${positionsTable(real,"実エントリー枠")}
+          <div class="section-head" style="margin-top:18px"><h3 style="margin:0;font-size:14px">ペーパー枠</h3><span class="sub">${paper.length}銘柄 · 実エントリー枠とは別に表示</span></div>${positionsTable(paper,"ペーパー枠")}
+        </section>
+        <section class="section"><div class="section-head"><h2>手法の判定条件</h2><span class="sub">定義固定・実注文なし</span></div>${strategyCards()}</section>`;
+    }
+    function positionsTable(rows, label="実エントリー枠") {
+      if(!rows.length) return `<div class="card empty">${label}に記録された保有ポジションはありません。</div>`;
+      return `<div class="table-wrap"><table class="data-table"><thead><tr><th>銘柄</th><th>手法</th><th>エントリー区分・日時</th><th>エントリー価格</th><th>現在値</th><th>株数</th><th>含み損益</th><th>利確 / 損切</th><th>期限</th><th>操作</th></tr></thead><tbody>${rows.map(p=>`<tr>
+        <td><span class="stock-code">${safe(p.code)}</span> <span class="stock-name">${safe(p.name)}</span><div class="table-link" data-chart="${safe(p.ticker)}">チャート →</div></td><td>${methodBadge(p.method)}</td><td>${entryBadge(p.entry_type)}<div class="reason">${fmtDateTime(p.entry_at)}</div></td><td class="number">${yen(p.entry_price)}</td><td class="number">${yen(p.current_price)}</td><td class="number">${Number(p.shares).toLocaleString()}株</td><td class="number ${colorClass(p.unrealized_pnl)}">${amount(p.unrealized_pnl)}</td><td class="number">${p.take_profit?yen(p.take_profit):"—"} / ${yen(p.stop_loss)}</td><td class="number">${dateText(p.expiry_date)}<div class="reason">${p.sessions_remaining}営業日残り${p.time_stop_due?" · 時間ストップ条件":""}${p.stop_loss_hit?" · 損切水準":""}${p.take_profit_hit?" · 利確水準":""}${p.expiry_due?" · 期限到来":""}</div></td><td><button class="button small edit-entry" data-kind="position" data-id="${safe(p.id)}">修正</button> <button class="button small close-position" data-id="${safe(p.id)}" data-price="${safe(p.current_price)}">決済を記録</button> <button class="button small delete-position" data-id="${safe(p.id)}">削除</button></td>
+      </tr>`).join("")}</tbody></table></div>`;
+    }
+    function strategyCards() {
+      return `<div class="grid three-col">
+        <article class="card strategy"><div class="strategy-top"><h3>B5</h3>${methodBadge("B5")}</div><p>市場ストレス局面で直近20日間に大きく下落した銘柄から選定。市場との相関が高い順に並べます。</p><div class="rule">ストレス &gt; 5% · 20日騰落率 ≤ -10%<br>利確儀式 &gt; 0.60 · 相関 &gt; 0<br>利確 +8% · 損切 -5%</div></article>
+        <article class="card strategy"><div class="strategy-top"><h3>一目</h3>${methodBadge("一目")}</div><p>平時に雲の上で、基準線近辺にある直近5日の押し目候補。利確儀式の高い順に並べます。</p><div class="rule">ストレス ≤ 5% · 雲上 0〜10%<br>基準線乖離 ±2% · 5日下落<br>利確儀式 &gt; 0.60 · 損切 -5%</div></article>
+        <article class="card strategy"><div class="strategy-top"><h3>残差</h3>${methodBadge("残差")}</div><p>市場要因を除いた60日残差累積と、日中リターンの順位平均で相対的な強さを評価します。</p><div class="rule">60日残差順位 + 日中順位 の平均<br>高順位から選定 · ストレス時は16.5万円<br>10日時点で含み損なら時間ストップ</div></article>
+      </div>`;
+    }
+    function dashboardScreen() {
+      const d=state.data,s=d.summary,open=d.positions.filter(p=>!p.closed_at),months=d.monthly_pnl;
+      const entry=d.entry_type_pnl;
+      return `${head("ダッシュボード","確定損益と保有状況 · 損益は登録済みポジション記録に基づきます.")}
+        <div class="grid summary-grid">
+          ${metric("月次損益",amount(s.monthly_pnl),"当月確定",colorClass(s.monthly_pnl))}
+          ${metric("累計損益",amount(s.total_pnl),"確定損益＋含み損益",colorClass(s.total_pnl))}
+          ${metric("マイナス月数",`${s.negative_months} <small>月</small>`,"直近12か月")}
+          ${metric("実枠・保有",`${s.open_positions} <small>/ 10</small>`,`ペーパー ${s.paper_open_positions??0}/10`)}
+          ${metric("実枠・建玉",yen(s.capital_used),`ペーパー ${yen(s.paper_capital_used||0)}`)}
+          ${metric("市場ストレス",pct(d.market_stress),`${d.market_stress_count}/${d.universe_count}銘柄`)}
+        </div>
+        <div class="grid two-col">
+          <section class="card panel chart-card"><div class="section-head"><h2>月次損益</h2><span class="sub">直近12か月 · 円</span></div><div class="chart-area"><canvas id="monthly-chart"></canvas></div></section>
+          <section class="card panel"><div class="section-head"><h2>手法別損益</h2><span class="sub">確定＋含み損益</span></div>${Object.entries(d.method_pnl).map(([m,v])=>`<div class="method-total"><div>${methodBadge(m)} <span>損益</span></div><strong class="${colorClass(v)}">${amount(v)}</strong></div>`).join("")}</section>
+        </div>
+        <section class="section"><div class="section-head"><h2>エントリー区分別</h2><span class="sub">記録済み件数・確定＋含み損益</span></div><div class="grid three-col">${Object.entries(entry).map(([key,v])=>`<div class="card metric"><div class="metric-label">${entryBadge(key)}</div><div class="metric-value">${v.count}<small> 件</small></div><div class="metric-foot ${colorClass(v.pnl)}">${amount(v.pnl)}</div></div>`).join("")}</div></section>
+        <section class="section"><div class="section-head"><h2>今日の候補・保有中・期限アラート</h2><button class="button small" data-go="candidates">候補一覧を見る →</button></div><div class="alerts">${d.candidates.slice(0,3).map(r=>`<article class="alert"><div class="alert-title">${methodBadge(r.method)} ${safe(r.code)} ${safe(r.name)}</div><div class="alert-detail">${entryLabels[r.entry_type]} · ${Number(r.shares).toLocaleString()}株</div></article>`).join("")}${open.slice(0,3).map(p=>`<article class="alert"><div class="alert-title">${safe(p.code)} ${safe(p.name)} · 保有中</div><div class="alert-detail ${colorClass(p.unrealized_pnl)}">含み損益 ${amount(p.unrealized_pnl)} · 期限 ${dateText(p.expiry_date)}</div></article>`).join("")}${!d.candidates.length&&!open.length?`<article class="alert"><div class="alert-title">アラートはありません</div><div class="alert-detail">候補・保有ポジションなし</div></article>`:""}</div></section>`;
+    }
+    function chartSymbols() {
+      if(Array.isArray(state.data.chart_symbols) && state.data.chart_symbols.length) return state.data.chart_symbols;
+      const rows=[], seen=new Set();
+      for(const row of (state.data.buy_list||[])){
+        if(!row.ticker||seen.has(row.ticker)) continue;
+        seen.add(row.ticker);
+        rows.push({code:row.code,name:row.name,ticker:row.ticker,source:"buy_list"});
+      }
+      for(const row of (state.data.positions||[]).filter(p=>!p.closed_at)){
+        if(!row.ticker||seen.has(row.ticker)) continue;
+        seen.add(row.ticker);
+        rows.push({code:row.code,name:row.name,ticker:row.ticker,source:"position"});
+      }
+      return rows;
+    }
+    function chartScreen() {
+      const symbols=chartSymbols();
+      const stock=symbols.find(r=>r.ticker===state.selected)||symbols[0];
+      if(!stock) return `${head("銘柄チャート","今日買うリストと保有中銘柄のチャートを表示します。")}<div class="card empty">表示する銘柄がありません。買うリストまたは保有ポジションを確認してください。</div>`;
+      state.selected=stock.ticker;
+      const buy= (state.data.buy_list||[]).find(r=>r.ticker===stock.ticker);
+      const candidate=state.data.candidates.find(r=>r.ticker===stock.ticker);
+      const position=state.data.positions.find(p=>p.ticker===stock.ticker&&!p.closed_at);
+      const signal=buy||candidate;
+      const current=state.data.prices?.[stock.ticker] ?? signal?.price ?? position?.current_price;
+      const sourceLabel=position&&!buy?"保有中":"今日買うリスト";
+      return `${head("銘柄チャート",`${safe(stock.code)} ${safe(stock.name)} · 日足 · ${sourceLabel}`)}
+        <div class="chart-layout">
+          <section class="card chart-main"><div class="chart-titlebar"><div><h2>${safe(stock.code)} ${safe(stock.name)}</h2><span class="muted" style="font-size:11px">${safe(stock.ticker)} · 日足 · ${symbols.length}銘柄から選択</span></div><div class="head-actions"><select id="chart-selector" class="button small" aria-label="チャート銘柄">${symbols.map(s=>`<option value="${safe(s.ticker)}" ${s.ticker===stock.ticker?"selected":""}>${safe(s.code)} ${safe(s.name)}${s.source==="position"&&!(state.data.buy_list||[]).some(b=>b.ticker===s.ticker)?"（保有）":""}</option>`).join("")}</select></div></div><div id="price-chart" class="chart-box"></div></section>
+          <aside class="card detail-panel"><div class="detail-symbol">${safe(stock.code)}</div><div class="detail-name">${safe(stock.name)}</div><div class="detail-price">${yen(current)}</div><div class="detail-change ${colorClass(candidate?.return1)}" id="day-change">前日比 ${pct(candidate?.return1)}</div>
+            <div class="detail-list">${detailRow("20日騰落率",pct(candidate?.return20))}${detailRow("判定手法",signal?methodBadge(signal.method):"—")}${detailRow("市場ストレス",pct(state.data.market_stress))}${detailRow("利確儀式",candidate?.ritual==null?"—":Number(candidate.ritual).toFixed(2))}${detailRow("残差スコア",candidate?.residual_score==null?"—":Number(candidate.residual_score).toFixed(3))}${detailRow("株数",signal?`${Number(signal.shares).toLocaleString()}株`:(position?`${Number(position.shares).toLocaleString()}株`:"—"))}${detailRow("利確ライン",(position?.take_profit??signal?.take_profit)?yen(position?.take_profit??signal?.take_profit):"—")}${detailRow("損切ライン",yen(position?.stop_loss ?? signal?.stop_loss))}${detailRow("期限",dateText(position?.expiry_date ?? signal?.expiry_date))}${detailRow("残差時間ストップ",dateText(position?.time_stop_date ?? candidate?.time_stop_date))}</div>
+            <div class="risk-note">チャート対象は今日買うリストと保有中銘柄だけです。Yahoo Financeの価格は約15分遅延。取得時刻: ${fmtDateTime(state.data.updated_at)}。</div>
+          </aside>
+        </div>
+        <div class="section-head section"><h2>シグナル・価格ライン</h2><span class="sub">一目雲・基準線 / 利確・損切・エントリー価格</span></div>
+        <div class="head-actions"><button class="button small" id="chart-add-position">この銘柄の保有を記録</button></div>`;
+    }
+    function detailRow(label,value) {return `<div class="detail-row"><span>${label}</span><span>${value}</span></div>`}
+    function render() {
+      document.querySelectorAll(".nav button").forEach(button=>button.classList.toggle("active",button.dataset.view===state.view));
+      if(!state.data)return;
+      const root=document.getElementById("app");
+      root.innerHTML=state.view==="dashboard"?dashboardScreen():state.view==="chart"?chartScreen():candidateScreen();
+      root.querySelectorAll("[data-chart]").forEach(el=>el.addEventListener("click",()=>{state.selected=el.dataset.chart;setView("chart");}));
+      root.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>setView(el.dataset.go)));
+      root.querySelector("#add-position")?.addEventListener("click",()=>showPositionModal());
+      root.querySelector("#chart-add-position")?.addEventListener("click",()=>showPositionModal(state.selected));
+      root.querySelector("#chart-selector")?.addEventListener("change",event=>{state.selected=event.target.value;render();});
+      root.querySelectorAll(".close-position").forEach(button=>button.addEventListener("click",()=>closePosition(button.dataset.id,button.dataset.price)));
+      root.querySelectorAll(".entry-status").forEach(button=>button.addEventListener("click",()=>updateEntryStatus(button.dataset.id,button.dataset.status)));
+      root.querySelectorAll(".edit-entry").forEach(button=>button.addEventListener("click",()=>showEntryEditModal(button.dataset.kind,button.dataset.id)));
+      root.querySelector("#buy-list-to-open")?.addEventListener("click",()=>setBuyListEntryType("tomorrow_open_fallback"));
+      root.querySelector("#buy-list-to-close")?.addEventListener("click",()=>setBuyListEntryType("today_close"));
+      root.querySelector("#save-account")?.addEventListener("click",saveAccount);
+      root.querySelector("#seed-paper")?.addEventListener("click",seedPaper);
+      root.querySelectorAll(".delete-position").forEach(button=>button.addEventListener("click",()=>deletePosition(button.dataset.id)));
+      if(state.view==="dashboard")drawMonthlyChart();
+      if(state.view==="chart")loadChart(state.selected);
+    }
+    function drawMonthlyChart() {
+      const canvas=document.getElementById("monthly-chart");
+      if(!canvas||!window.Chart)return;
+      if(state.monthChart)state.monthChart.destroy();
+      const values=state.data.monthly_pnl;
+      state.monthChart=new Chart(canvas,{type:"bar",data:{labels:values.map(x=>x.month.slice(2).replace("-","/")),datasets:[{data:values.map(x=>x.pnl),backgroundColor:values.map(x=>x.pnl>=0?"#089981":"#f23645"),borderRadius:3,maxBarThickness:24}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>yen(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:"#e0e3eb"},ticks:{font:{family:"Geist Mono",size:10},callback:v=>Number(v).toLocaleString("ja-JP")}}}}});
+    }
+    async function loadChart(ticker) {
+      const target=document.getElementById("price-chart");
+      if(!target||!window.LightweightCharts)return;
+      if(state.chartResize){state.chartResize.disconnect();state.chartResize=null;}
+      target.innerHTML="";
+      try {
+        const result=await request("/api/chart?ticker="+encodeURIComponent(ticker));
+        if(!document.getElementById("price-chart"))return;
+        const chart=LightweightCharts.createChart(target,{width:target.clientWidth,height:target.clientHeight,layout:{background:{color:"#fff"},textColor:"#5d606b",fontFamily:"Geist Mono"},grid:{vertLines:{color:"#f0f3fa"},horzLines:{color:"#f0f3fa"}},rightPriceScale:{borderColor:"#e0e3eb"},timeScale:{borderColor:"#e0e3eb",timeVisible:false},crosshair:{vertLine:{color:"#9aa0ad"},horzLine:{color:"#9aa0ad"}}});
+        state.chart=chart;
+        const candle=chart.addCandlestickSeries({upColor:"#089981",downColor:"#f23645",borderUpColor:"#089981",borderDownColor:"#f23645",wickUpColor:"#089981",wickDownColor:"#f23645"});
+        const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"volume",scaleMargins:{top:.82,bottom:0},lastValueVisible:false,priceLineVisible:false});
+        const bars=result.bars.map(b=>({time:b.date,open:b.adjopen??b.open,high:b.adjhigh??b.high,low:b.adjlow??b.low,close:b.adjclose??b.close}));
+        candle.setData(bars);
+        volume.setData(result.bars.map(b=>({time:b.date,value:b.volume,color:b.close>=b.open?"#08998155":"#f2364555"})));
+        const dayEl=document.getElementById("day-change");
+        if(dayEl && result.bars.length>=2){
+          const last=result.bars[result.bars.length-1], prev=result.bars[result.bars.length-2];
+          const dayChange=(last.close/prev.close)-1;
+          dayEl.className=`detail-change ${colorClass(dayChange)}`;
+          dayEl.textContent=`前日比 ${pct(dayChange)}`;
+        }
+        const highs=(field,n)=>result.bars.map((b,i)=>{if(i<n-1)return null;const v=result.bars.slice(i-n+1,i+1).map(x=>x[field]);return (Math.max(...v)+Math.min(...v))/2;});
+        const t=highs("adjhigh",9), tl=highs("adjlow",9), kH=highs("adjhigh",26), kL=highs("adjlow",26), bH=highs("adjhigh",52), bL=highs("adjlow",52);
+        const mid=(h,l)=>h.map((v,i)=>v==null||l[i]==null?null:(v+l[i])/2);
+        const tenkan=mid(t,tl),kijun=mid(kH,kL),spanA=tenkan.map((v,i)=>v==null||kijun[i]==null?null:(v+kijun[i])/2),spanB=mid(bH,bL);
+        function line(values,color,title,shift=0){const s=chart.addLineSeries({color,lineWidth:1,title,priceLineVisible:false,lastValueVisible:false});s.setData(values.map((v,i)=>v==null?null:{time:result.bars[i+shift]?.date,value:v}).filter(Boolean));return s;}
+        line(kijun,"#2962ff","基準線");
+        const shiftedA=result.bars.map((_,i)=>({time:result.bars[i+26]?.date,value:spanA[i]})).filter(x=>x.time&&x.value!=null);
+        const shiftedB=result.bars.map((_,i)=>({time:result.bars[i+26]?.date,value:spanB[i]})).filter(x=>x.time&&x.value!=null);
+        const cloudA=chart.addAreaSeries({lineColor:"#26a69a77",topColor:"#26a69a1c",bottomColor:"#26a69a06",lineWidth:1,title:"先行スパンA",lastValueVisible:false,priceLineVisible:false});cloudA.setData(shiftedA);
+        const cloudB=chart.addAreaSeries({lineColor:"#ef535077",topColor:"#ef53501a",bottomColor:"#ef535005",lineWidth:1,title:"先行スパンB",lastValueVisible:false,priceLineVisible:false});cloudB.setData(shiftedB);
+        const buy=(state.data.buy_list||[]).find(r=>r.ticker===ticker), candidate=state.data.candidates.find(r=>r.ticker===ticker), position=state.data.positions.find(p=>p.ticker===ticker&&!p.closed_at), ref=position||buy||candidate;
+        if(ref){
+          if(ref.entry_price)candle.createPriceLine({price:ref.entry_price,color:"#787b86",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,title:"エントリー"});
+          if(ref.take_profit)candle.createPriceLine({price:ref.take_profit,color:"#089981",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,title:"利確"});
+          if(ref.stop_loss)candle.createPriceLine({price:ref.stop_loss,color:"#f23645",lineWidth:1,lineStyle:LightweightCharts.LineStyle.Dashed,title:"損切"});
+          if(candidate){candle.setMarkers([{time:bars[bars.length-1].time,position:"belowBar",color:candidate.method==="B5"?"#f23645":candidate.method==="一目"?"#2962ff":"#089981",shape:"arrowUp",text:candidate.method}]);}
+        }
+        chart.timeScale().fitContent();
+        state.chartResize=new ResizeObserver(()=>chart.applyOptions({width:target.clientWidth}));
+        state.chartResize.observe(target);
+      } catch(error) {target.innerHTML=`<div class="empty">${safe(error.message)}</div>`;}
+    }
+    function showPositionModal(ticker) {
+      const source=[...state.data.candidates,...state.data.universe].find(r=>r.ticker===ticker) || state.data.universe[0];
+      const candidate=state.data.candidates.find(r=>r.ticker===source.ticker);
+      const current=state.data.prices?.[source.ticker] ?? candidate?.price ?? "";
+      document.getElementById("modal-root").innerHTML=`<div class="modal-backdrop"><form class="modal" id="position-form"><h2>保有ポジションを記録</h2><div class="form-grid">
+        <div class="field full"><label>銘柄</label><select name="ticker">${state.data.universe.map(s=>`<option value="${safe(s.ticker)}" data-code="${safe(s.code)}" data-name="${safe(s.name)}" ${s.ticker===source.ticker?"selected":""}>${safe(s.code)} ${safe(s.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>手法</label><select name="method">${["B5","一目","残差"].map(m=>`<option ${candidate?.method===m?"selected":""}>${m}</option>`).join("")}</select></div>
+        <div class="field"><label>エントリー区分</label><select name="entry_type">${entryTypeOptions(candidate?.entry_type||"today_close")}</select></div>
+        <div class="field"><label>区分</label><select name="book"><option value="real">実エントリー枠</option><option value="paper">ペーパー枠</option></select></div>
+        <div class="field"><label>エントリー価格</label><input name="entry_price" type="number" step="0.1" min="0.1" value="${safe(current)}" required></div>
+        <div class="field"><label>株数（100株単位）</label><input name="shares" type="number" step="100" min="100" value="${candidate?.shares||100}" required></div>
+        <div class="field full"><label>エントリー日時</label><input name="entry_at" type="datetime-local" value="${new Date().toISOString().slice(0,16)}" required></div>
+        </div><div class="risk-note">記録専用です。実口座・実注文には接続されません。利確 +8%（B5のみ）、損切 -5%を記録します。</div><div class="modal-actions"><button type="button" class="button" id="cancel-modal">キャンセル</button><button class="button primary">記録</button></div></form></div>`;
+      document.getElementById("cancel-modal").onclick=()=>document.getElementById("modal-root").innerHTML="";
+      document.getElementById("position-form").onsubmit=async event=>{
+        event.preventDefault();
+        const form=new FormData(event.currentTarget), option=event.currentTarget.elements.ticker.selectedOptions[0];
+        const body={action:"add",ticker:option.value,code:option.dataset.code,name:option.dataset.name,method:form.get("method"),entry_type:form.get("entry_type"),book:form.get("book"),entry_price:Number(form.get("entry_price")),shares:Number(form.get("shares")),entry_at:new Date(form.get("entry_at")).toISOString()};
+        try{await request("/api/positions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});document.getElementById("modal-root").innerHTML="";await loadData(true);}
+        catch(error){alert(error.message);}
+      };
+    }
+    async function closePosition(id, price) {
+      const value=prompt("決済価格を入力してください（約15分遅延価格 "+yen(price)+"）",price);
+      if(value===null)return;
+      const exit=Number(value);
+      if(!Number.isFinite(exit)||exit<=0){alert("正の決済価格を入力してください。");return;}
+      try{await request("/api/positions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"close",id,exit_price:exit})});await loadData(true);}
+      catch(error){alert(error.message);}
+    }
+    loadData();
+    setInterval(refreshPrices,60_000);
+    setInterval(()=>loadData(),5*60_000);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+logs/
+data/server.json
+data/history/
+output/
+.playwright-mcp/
+*.log
+.DS_Store
+Thumbs.db

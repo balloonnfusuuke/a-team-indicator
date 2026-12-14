@@ -1,0 +1,730 @@
+<!DOCTYPE html><html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>銘柄チャート — A案チーム インジケーター</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#067D6A',
+        'on-positive': '#FFFFFF',
+        'positive-container': '#E6F5F2',
+        'on-positive-container': '#055C4D',
+        'negative': '#D92638',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEECEE',
+        'on-negative-container': '#9E1420',
+        'ichimoku': '#2962FF',
+        'on-ichimoku': '#FFFFFF',
+        'ichimoku-container': '#EBF1FF',
+        'on-ichimoku-container': '#0039B5',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#003CBC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E53E5',
+        'light-on-primary-container': '#D6DCFF',
+        'light-secondary': '#4B5B99',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8ECF5',
+        'light-on-secondary-container': '#191B24',
+        'light-tertiary': '#882800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFD4C7',
+        'light-on-tertiary-container': '#5D1900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#131722',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F0F3FA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F9FD',
+        'light-surface-container': '#F0F3FA',
+        'light-surface-container-high': '#E8ECF5',
+        'light-surface-container-highest': '#E0E3EB',
+        'light-on-surface': '#131722',
+        'light-surface-variant': '#F0F3FA',
+        'light-on-surface-variant': '#5D606B',
+        'light-outline': '#787B86',
+        'light-outline-variant': '#E0E3EB',
+        'light-inverse-surface': '#1E222D',
+        'light-inverse-on-surface': '#F0F3FA',
+        'light-inverse-primary': '#B7C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002681',
+        'dark-primary-container': '#1E53E5',
+        'dark-on-primary-container': '#D6DCFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1A2C68',
+        'dark-secondary-container': '#354582',
+        'dark-on-secondary-container': '#A5B5FA',
+        'dark-tertiary': '#FFB59D',
+        'dark-on-tertiary': '#5D1900',
+        'dark-tertiary-container': '#B13700',
+        'dark-on-tertiary-container': '#FFD4C7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131722',
+        'dark-on-background': '#E2E1EE',
+        'dark-surface': '#131722',
+        'dark-surface-dim': '#131722',
+        'dark-surface-bright': '#2A2E39',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1E222D',
+        'dark-surface-container': '#242834',
+        'dark-surface-container-high': '#2A2E39',
+        'dark-surface-container-highest': '#363A45',
+        'dark-on-surface': '#E2E1EE',
+        'dark-surface-variant': '#2A2E39',
+        'dark-on-surface-variant': '#B2B5BE',
+        'dark-outline': '#787B86',
+        'dark-outline-variant': '#363A45',
+        'dark-inverse-surface': '#E2E1EE',
+        'dark-inverse-on-surface': '#131722',
+        'dark-inverse-primary': '#174FE2',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 共通アプリヘッダー (Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md py-gutter-md">
+          <!-- 左：ブランド＆ナビゲーション -->
+          <div class="flex items-center gap-gutter-xl">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-8 h-8 rounded bg-light-primary flex items-center justify-center text-light-on-primary">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">query_stats</span>
+              </div>
+              <div class="flex flex-col">
+                <h1 class="font-headline text-headline-sm text-light-on-surface leading-none" data-design-text-token="headline-sm">A案チーム</h1>
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">日本株トレード手法インジケーター</span>
+              </div>
+            </div>
+
+            <nav aria-label="メインナビゲーション" class="flex items-center gap-gutter-xs border-l border-light-outline-variant pl-gutter-lg">
+              <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">ダッシュボード</span>
+              </a>
+              <a href="../candidate-list/CandidateList.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">table_rows</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">候補一覧</span>
+              </a>
+              <a href="StockChart.html" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+                <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">candlestick_chart</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">銘柄チャート</span>
+              </a>
+            </nav>
+          </div>
+
+          <!-- 右：市場ストレス％・日付・判定時刻 -->
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <!-- COMPONENT: badge-stress -->
+            <span data-component-id="badge-stress" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-negative-container text-on-negative-container border border-negative/25">
+              <span class="material-symbols-outlined text-label-md text-negative" aria-hidden="true">warning</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">市場ストレス</span>
+              <span class="font-mono text-mono-sm tabular-nums font-semibold" data-design-text-token="mono-sm">12.0%</span>
+              <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">・ストレス局面</span>
+            </span>
+
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant border-l border-light-outline-variant pl-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+                <span class="font-mono text-mono-sm tabular-nums text-light-on-surface" data-design-text-token="mono-sm">2026/12/14 (月)</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">判定時刻</span>
+                <span class="font-mono text-mono-sm tabular-nums text-light-on-surface font-semibold" data-design-text-token="mono-sm">15:35</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- サブバー：15分遅延・1分ごと自動更新・手動更新 -->
+      <div class="bg-light-surface-container-low border-t border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-lg md:px-page-margin py-gutter-xs flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container border border-warning/25">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">pace</span>
+              <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">15分遅延</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">(価格取得 15:20)</span>
+            </span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">損益・現在値は15分遅延価格で表示しています</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant">
+              <span class="w-2 h-2 rounded-full bg-positive" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">1分ごと自動更新</span>
+            </span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">最終更新 <strong id="last-updated-time" class="text-light-on-surface font-semibold">15:35:00</strong></span>
+            <button id="manual-refresh-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">refresh</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">手動更新</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ：チャート＋右パネル -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg md:px-page-margin py-gutter-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-gutter-lg items-start">
+
+        <!-- 左：TradingView風 チャートワークスペース -->
+        <section aria-label="銘柄日足チャート" class="rounded-md border border-light-outline-variant bg-light-surface overflow-hidden flex flex-col">
+          <!-- チャート上部ツールバー -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <label for="stock-selector" class="sr-only">銘柄選択</label>
+              <select id="stock-selector" class="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-xs font-body text-body-md font-semibold text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                <option value="6758">6758 ソニーグループ (B5)</option>
+                <option value="8035">8035 東京エレクトロン (一目)</option>
+                <option value="9984">9984 ソフトバンクグループ (残差)</option>
+                <option value="7203">7203 トヨタ自動車 (B5)</option>
+              </select>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">日足 (1D)</span>
+            </div>
+
+            <!-- インジケーター凡例 -->
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant">
+                <span class="w-3 h-2 rounded-xs bg-ichimoku-container border border-ichimoku/40" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">一目雲</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant">
+                <span class="w-3 h-0.5 bg-ichimoku" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">基準線</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-positive">
+                <span class="w-3 h-0.5 border-t-2 border-dashed border-positive" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">利確ライン</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-negative">
+                <span class="w-3 h-0.5 border-t-2 border-dashed border-negative" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">損切ライン</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- OHLC ツールチップ行 -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-lg py-gutter-sm border-b border-light-outline-variant bg-light-surface">
+            <div id="ohlc-bar" class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
+              <span class="text-light-on-surface font-semibold" id="ohlc-date">2026/12/14</span>
+              <span>始 <strong id="ohlc-open" class="text-light-on-surface font-medium">3,180</strong></span>
+              <span>高 <strong id="ohlc-high" class="text-light-on-surface font-medium">3,195</strong></span>
+              <span>安 <strong id="ohlc-low" class="text-light-on-surface font-medium">3,125</strong></span>
+              <span>終 <strong id="ohlc-close" class="text-negative font-semibold">3,140</strong></span>
+              <span>出来高 <strong id="ohlc-vol" class="text-light-on-surface font-medium">4.82M</strong></span>
+            </div>
+            <div class="flex items-center gap-gutter-md font-label text-label-sm text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs"><span class="text-negative">▲</span> B5</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="text-ichimoku">▲</span> 一目</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="text-positive">▲</span> 残差</span>
+            </div>
+          </div>
+
+          <!-- チャートSVG本体（日足ローソク足＋一目雲＋基準線＋価格ライン＋出来高バー） -->
+          <div class="w-full bg-light-surface p-gutter-sm">
+            <svg id="trading-chart" viewBox="0 0 880 500" class="w-full h-auto block select-none" role="img" aria-label="日足ローソク足・一目雲・出来高チャート">
+              <!-- JSによって動的に精密描画されます -->
+            </svg>
+          </div>
+        </section>
+
+        <!-- 右パネル：銘柄詳細・シグナル根拠・執行パラメータ -->
+        <aside aria-label="銘柄詳細パネル" class="rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- 銘柄コード・会社名・手法バッジ -->
+          <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span id="panel-code" class="font-mono text-mono-md font-semibold text-light-primary tabular-nums" data-design-text-token="mono-md">6758</span>
+              <span id="panel-badge" data-component-id="badge-b5" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span>
+                <span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>
+              </span>
+            </div>
+            <h2 id="panel-name" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">ソニーグループ</h2>
+          </div>
+
+          <!-- 現在値・前日比 -->
+          <div class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-light-outline-variant">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">現在値 (東証プライム)</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <span id="panel-price" class="font-mono text-mono-lg font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-lg">3,140</span>
+              <span id="panel-change" class="font-mono text-mono-md font-semibold text-negative tabular-nums" data-design-text-token="mono-md">-48 (-1.51%)</span>
+            </div>
+          </div>
+
+          <!-- シグナル根拠指標 -->
+          <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+            <h3 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">判定スコア・市場環境</h3>
+            <dl class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">市場ストレス</dt>
+                <dd class="font-mono text-mono-sm font-semibold text-negative tabular-nums" data-design-text-token="mono-sm">12.0% (ストレス局面)</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">利確儀式</dt>
+                <dd id="panel-ritual" class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">82.4</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">残差スコア</dt>
+                <dd id="panel-residual" class="font-mono text-mono-md font-semibold text-negative tabular-nums" data-design-text-token="mono-md">-1.85</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">直近20日下落率</dt>
+                <dd id="panel-drop20" class="font-mono text-mono-md font-semibold text-negative tabular-nums" data-design-text-token="mono-md">-14.2%</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- 執行パラメータ：株数・利確・損切・期限 -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">トレード計画</h3>
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">推奨株数</span>
+                <span id="panel-shares" class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">300株</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">エントリー価格</span>
+                <span id="panel-entry" class="font-mono text-mono-md font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-md">3,140</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">利確ライン</span>
+                <span id="panel-tp" class="font-mono text-mono-md font-semibold text-positive tabular-nums" data-design-text-token="mono-md">3,420 (+8.9%)</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">損切ライン</span>
+                <span id="panel-sl" class="font-mono text-mono-md font-semibold text-negative tabular-nums" data-design-text-token="mono-md">2,980 (-5.1%)</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">保有期限</span>
+                <span id="panel-deadline" class="font-mono text-mono-sm font-semibold text-light-on-surface tabular-nums" data-design-text-token="mono-sm">2026/12/28 (10営業日)</span>
+              </div>
+            </div>
+
+            <a href="../candidate-list/CandidateList.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">候補一覧へ戻る</span>
+            </a>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STOCKS = {
+        '6758': {
+          code: '6758',
+          name: 'ソニーグループ',
+          strategy: 'B5',
+          price: 3140,
+          change: '-48 (-1.51%)',
+          changePositive: false,
+          ritual: '82.4',
+          residual: '-1.85',
+          residualPositive: false,
+          drop20: '-14.2%',
+          shares: '300株',
+          entry: 3140,
+          tp: 3420,
+          tpPct: '+8.9%',
+          sl: 2980,
+          slPct: '-5.1%',
+          deadline: '2026/12/28 (10営業日)',
+          basePrices: [3480,3460,3495,3510,3470,3440,3410,3430,3390,3360,3380,3340,3310,3290,3315,3270,3240,3260,3210,3185,3205,3175,3155,3190,3160,3180,3140],
+          signals: [
+            { idx: 8, type: '残差', label: '残差' },
+            { idx: 18, type: '一目', label: '一目' },
+            { idx: 26, type: 'B5', label: 'B5' }
+          ]
+        },
+        '8035': {
+          code: '8035',
+          name: '東京エレクトロン',
+          strategy: '一目',
+          price: 24650,
+          change: '+320 (+1.32%)',
+          changePositive: true,
+          ritual: '76.0',
+          residual: '+1.42',
+          residualPositive: true,
+          drop20: '-4.1%',
+          shares: '100株',
+          entry: 24650,
+          tp: 26800,
+          tpPct: '+8.7%',
+          sl: 23400,
+          slPct: '-5.1%',
+          deadline: '2026/12/25 (8営業日)',
+          basePrices: [23200,23400,23350,23600,23850,24100,24000,24250,24500,24700,24900,24800,25100,25300,25200,25050,24900,24750,24600,24450,24300,24400,24550,24480,24350,24500,24650],
+          signals: [
+            { idx: 6, type: '残差', label: '残差' },
+            { idx: 26, type: '一目', label: '一目' }
+          ]
+        },
+        '9984': {
+          code: '9984',
+          name: 'ソフトバンクグループ',
+          strategy: '残差',
+          price: 8920,
+          change: '+165 (+1.88%)',
+          changePositive: true,
+          ritual: '88.5',
+          residual: '+2.64',
+          residualPositive: true,
+          drop20: '-2.8%',
+          shares: '200株',
+          entry: 8920,
+          tp: 9650,
+          tpPct: '+8.2%',
+          sl: 8540,
+          slPct: '-4.3%',
+          deadline: '2026/12/30 (12営業日)',
+          basePrices: [8100,8150,8220,8190,8280,8350,8420,8380,8460,8520,8490,8580,8640,8610,8690,8740,8700,8660,8720,8790,8840,8810,8870,8830,8780,8850,8920],
+          signals: [
+            { idx: 12, type: '一目', label: '一目' },
+            { idx: 26, type: '残差', label: '残差' }
+          ]
+        },
+        '7203': {
+          code: '7203',
+          name: 'トヨタ自動車',
+          strategy: 'B5',
+          price: 2785,
+          change: '-35 (-1.24%)',
+          changePositive: false,
+          ritual: '71.2',
+          residual: '-1.32',
+          residualPositive: false,
+          drop20: '-11.6%',
+          shares: '400株',
+          entry: 2785,
+          tp: 3010,
+          tpPct: '+8.1%',
+          sl: 2645,
+          slPct: '-5.0%',
+          deadline: '2026/12/28 (10営業日)',
+          basePrices: [3050,3030,3045,3010,2990,2960,2980,2940,2915,2930,2895,2870,2885,2850,2830,2845,2815,2800,2820,2795,2775,2790,2765,2805,2795,2820,2785],
+          signals: [
+            { idx: 26, type: 'B5', label: 'B5' }
+          ]
+        }
+      };
+
+      const COLORS = {
+        pos: '#067D6A',
+        neg: '#D92638',
+        ichimoku: '#2962FF',
+        cloudFill: 'rgba(41, 98, 255, 0.10)',
+        cloudStroke: 'rgba(41, 98, 255, 0.35)',
+        kijun: '#2962FF',
+        grid: '#E0E3EB',
+        text: '#5D606B',
+        entry: '#131722'
+      };
+
+      function fmt(num) {
+        return Number(num).toLocaleString('ja-JP');
+      }
+
+      function renderChart(stock) {
+        const svg = document.getElementById('trading-chart');
+        const W = 880, H = 500;
+        const padL = 16, padR = 76, padT = 24, padB = 28;
+        const priceH = 330;
+        const volTop = 376, volH = 88;
+        const chartW = W - padL - padR;
+
+        const prices = stock.basePrices;
+        const n = prices.length;
+        const candles = prices.map(function (close, i) {
+          const prev = i > 0 ? prices[i - 1] : close * 1.005;
+          const open = prev;
+          const spread = Math.abs(close - open) + close * 0.006;
+          const high = Math.max(open, close) + spread * 0.55;
+          const low = Math.min(open, close) - spread * 0.55;
+          const vol = 2.4 + ((i * 7 + 3) % 5) * 0.65 + (Math.abs(close - open) / close) * 80;
+          return { open: open, high: high, low: low, close: close, vol: vol };
+        });
+
+        const allVals = [stock.tp, stock.sl, stock.entry];
+        candles.forEach(function (c) { allVals.push(c.high, c.low); });
+        const rawMin = Math.min.apply(null, allVals);
+        const rawMax = Math.max.apply(null, allVals);
+        const padVal = (rawMax - rawMin) * 0.10;
+        const minP = rawMin - padVal;
+        const maxP = rawMax + padVal;
+
+        function yPrice(p) {
+          return padT + ((maxP - p) / (maxP - minP)) * priceH;
+        }
+        function xIdx(i) {
+          return padL + (i + 0.5) * (chartW / n);
+        }
+
+        const maxVol = Math.max.apply(null, candles.map(function (c) { return c.vol; }));
+        let out = '';
+
+        // 1. Horizontal price grid lines & right axis labels
+        for (let g = 0; g <= 5; g++) {
+          const p = minP + ((maxP - minP) * g) / 5;
+          const y = yPrice(p);
+          out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${COLORS.grid}" stroke-width="1" />`;
+          out += `<text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" fill="${COLORS.text}" font-family="Geist Mono, monospace" font-size="11">${fmt(Math.round(p))}</text>`;
+        }
+
+        // Divider between price and volume
+        out += `<line x1="${padL}" y1="${volTop - 10}" x2="${W - padR}" y2="${volTop - 10}" stroke="${COLORS.grid}" stroke-width="1" />`;
+        out += `<text x="${padL}" y="${volTop + 4}" fill="${COLORS.text}" font-family="Geist, sans-serif" font-size="11">出来高</text>`;
+
+        // 2. Ichimoku Cloud (半透明) & Kijun-sen (基準線)
+        const spanA = [];
+        const spanB = [];
+        const kijun = [];
+        for (let i = 0; i < n; i++) {
+          const slice9 = candles.slice(Math.max(0, i - 4), i + 1);
+          const avg9 = (Math.max.apply(null, slice9.map(c => c.high)) + Math.min.apply(null, slice9.map(c => c.low))) / 2;
+          const slice26 = candles.slice(Math.max(0, i - 10), i + 1);
+          const avg26 = (Math.max.apply(null, slice26.map(c => c.high)) + Math.min.apply(null, slice26.map(c => c.low))) / 2;
+          kijun.push(avg26);
+          spanA.push((avg9 + avg26) / 2 + (maxP - minP) * 0.03);
+          spanB.push(avg26 - (maxP - minP) * 0.04);
+        }
+
+        let cloudPoints = '';
+        for (let i = 0; i < n; i++) cloudPoints += `${xIdx(i).toFixed(1)},${yPrice(spanA[i]).toFixed(1)} `;
+        for (let i = n - 1; i >= 0; i--) cloudPoints += `${xIdx(i).toFixed(1)},${yPrice(spanB[i]).toFixed(1)} `;
+        out += `<polygon points="${cloudPoints.trim()}" fill="${COLORS.cloudFill}" stroke="${COLORS.cloudStroke}" stroke-width="1" />`;
+
+        let kijunPath = '';
+        for (let i = 0; i < n; i++) {
+          kijunPath += (i === 0 ? 'M' : 'L') + `${xIdx(i).toFixed(1)},${yPrice(kijun[i]).toFixed(1)} `;
+        }
+        out += `<path d="${kijunPath.trim()}" fill="none" stroke="${COLORS.kijun}" stroke-width="1.5" />`;
+
+        // 3. Target, Stop-Loss, Entry Price Lines
+        const yTP = yPrice(stock.tp);
+        const ySL = yPrice(stock.sl);
+        const yEN = yPrice(stock.entry);
+
+        out += `<line x1="${padL}" y1="${yTP.toFixed(1)}" x2="${W - padR}" y2="${yTP.toFixed(1)}" stroke="${COLORS.pos}" stroke-width="1.5" stroke-dasharray="6 4" />`;
+        out += `<rect x="${W - padR + 2}" y="${(yTP - 9).toFixed(1)}" width="70" height="18" rx="3" fill="${COLORS.pos}" />`;
+        out += `<text x="${W - padR + 8}" y="${(yTP + 4).toFixed(1)}" fill="#FFFFFF" font-family="Geist Mono, monospace" font-size="11" font-weight="600">${fmt(stock.tp)}</text>`;
+
+        out += `<line x1="${padL}" y1="${yEN.toFixed(1)}" x2="${W - padR}" y2="${yEN.toFixed(1)}" stroke="${COLORS.entry}" stroke-width="1.2" stroke-dasharray="2 3" />`;
+        out += `<rect x="${W - padR + 2}" y="${(yEN - 9).toFixed(1)}" width="70" height="18" rx="3" fill="${COLORS.entry}" />`;
+        out += `<text x="${W - padR + 8}" y="${(yEN + 4).toFixed(1)}" fill="#FFFFFF" font-family="Geist Mono, monospace" font-size="11" font-weight="600">${fmt(stock.entry)}</text>`;
+
+        out += `<line x1="${padL}" y1="${ySL.toFixed(1)}" x2="${W - padR}" y2="${ySL.toFixed(1)}" stroke="${COLORS.neg}" stroke-width="1.5" stroke-dasharray="6 4" />`;
+        out += `<rect x="${W - padR + 2}" y="${(ySL - 9).toFixed(1)}" width="70" height="18" rx="3" fill="${COLORS.neg}" />`;
+        out += `<text x="${W - padR + 8}" y="${(ySL + 4).toFixed(1)}" fill="#FFFFFF" font-family="Geist Mono, monospace" font-size="11" font-weight="600">${fmt(stock.sl)}</text>`;
+
+        // 4. Candlesticks & Volume Bars
+        const cw = Math.max(8, Math.floor((chartW / n) * 0.58));
+        candles.forEach(function (c, i) {
+          const cx = xIdx(i);
+          const isUp = c.close >= c.open;
+          const col = isUp ? COLORS.pos : COLORS.neg;
+          const yO = yPrice(c.open);
+          const yC = yPrice(c.close);
+          const yH = yPrice(c.high);
+          const yL = yPrice(c.low);
+          const bodyY = Math.min(yO, yC);
+          const bodyH = Math.max(2, Math.abs(yC - yO));
+
+          out += `<line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.5" />`;
+          out += `<rect x="${(cx - cw / 2).toFixed(1)}" y="${bodyY.toFixed(1)}" width="${cw}" height="${bodyH.toFixed(1)}" fill="${col}" rx="1" />`;
+
+          const vh = Math.max(4, (c.vol / maxVol) * (volH - 12));
+          const vy = volTop + volH - vh;
+          out += `<rect x="${(cx - cw / 2).toFixed(1)}" y="${vy.toFixed(1)}" width="${cw}" height="${vh.toFixed(1)}" fill="${col}" fill-opacity="0.45" rx="1" />`;
+        });
+
+        // 5. Signal Markers (B5=赤, 一目=青, 残差=緑 三角マーカー＋ラベル)
+        stock.signals.forEach(function (sig) {
+          const c = candles[sig.idx];
+          const cx = xIdx(sig.idx);
+          const cy = yPrice(c.low) + 14;
+          const sigCol = sig.type === 'B5' ? COLORS.neg : sig.type === '一目' ? COLORS.ichimoku : COLORS.pos;
+          out += `<polygon points="${cx.toFixed(1)},${(cy - 6).toFixed(1)} ${(cx - 6).toFixed(1)},${(cy + 5).toFixed(1)} ${(cx + 6).toFixed(1)},${(cy + 5).toFixed(1)}" fill="${sigCol}" />`;
+          out += `<rect x="${(cx - 16).toFixed(1)}" y="${(cy + 8).toFixed(1)}" width="32" height="16" rx="3" fill="${sigCol}" />`;
+          out += `<text x="${cx.toFixed(1)}" y="${(cy + 19).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-family="Geist, sans-serif" font-size="10" font-weight="600">${sig.label}</text>`;
+        });
+
+        // 6. X-axis dates
+        const dateLabels = ['11/06', '11/17', '11/27', '12/05', '12/14'];
+        dateLabels.forEach(function (lbl, idx) {
+          const i = Math.round((idx / (dateLabels.length - 1)) * (n - 1));
+          out += `<text x="${xIdx(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${COLORS.text}" font-family="Geist Mono, monospace" font-size="11">${lbl}</text>`;
+        });
+
+        svg.innerHTML = out;
+      }
+
+      function updatePanel(stock) {
+        document.getElementById('panel-code').textContent = stock.code;
+        document.getElementById('panel-name').textContent = stock.name;
+        document.getElementById('panel-price').textContent = fmt(stock.price);
+
+        const chgEl = document.getElementById('panel-change');
+        chgEl.textContent = stock.change;
+        chgEl.className = 'font-mono text-mono-md font-semibold tabular-nums ' + (stock.changePositive ? 'text-positive' : 'text-negative');
+
+        document.getElementById('panel-ritual').textContent = stock.ritual;
+
+        const resEl = document.getElementById('panel-residual');
+        resEl.textContent = stock.residual;
+        resEl.className = 'font-mono text-mono-md font-semibold tabular-nums ' + (stock.residualPositive ? 'text-positive' : 'text-negative');
+
+        document.getElementById('panel-drop20').textContent = stock.drop20;
+        document.getElementById('panel-shares').textContent = stock.shares;
+        document.getElementById('panel-entry').textContent = fmt(stock.entry);
+        document.getElementById('panel-tp').textContent = fmt(stock.tp) + ' (' + stock.tpPct + ')';
+        document.getElementById('panel-sl').textContent = fmt(stock.sl) + ' (' + stock.slPct + ')';
+        document.getElementById('panel-deadline').textContent = stock.deadline;
+
+        const badge = document.getElementById('panel-badge');
+        if (stock.strategy === 'B5') {
+          badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-negative-container text-on-negative-container border border-negative/20';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-negative" aria-hidden="true"></span><span class="font-label text-label-md font-semibold" data-design-text-token="label-md">B5</span>';
+        } else if (stock.strategy === '一目') {
+          badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-ichimoku-container text-on-ichimoku-container border border-ichimoku/20';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-ichimoku" aria-hidden="true"></span><span class="font-label text-label-md font-semibold" data-design-text-token="label-md">一目</span>';
+        } else {
+          badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-positive-container text-on-positive-container border border-positive/20';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-positive" aria-hidden="true"></span><span class="font-label text-label-md font-semibold" data-design-text-token="label-md">残差</span>';
+        }
+
+        // Update OHLC summary
+        const last = stock.basePrices[stock.basePrices.length - 1];
+        const prev = stock.basePrices[stock.basePrices.length - 2];
+        document.getElementById('ohlc-open').textContent = fmt(prev);
+        document.getElementById('ohlc-high').textContent = fmt(Math.round(Math.max(prev, last) * 1.006));
+        document.getElementById('ohlc-low').textContent = fmt(Math.round(Math.min(prev, last) * 0.994));
+        const ohlcClose = document.getElementById('ohlc-close');
+        ohlcClose.textContent = fmt(last);
+        ohlcClose.className = (last >= prev ? 'text-positive' : 'text-negative') + ' font-semibold';
+      }
+
+      const selector = document.getElementById('stock-selector');
+      const params = new URLSearchParams(window.location.search);
+      const initialCode = STOCKS[params.get('code')] ? params.get('code') : '6758';
+      selector.value = initialCode;
+
+      renderChart(STOCKS[initialCode]);
+      updatePanel(STOCKS[initialCode]);
+
+      selector.addEventListener('change', function () {
+        const st = STOCKS[selector.value] || STOCKS['6758'];
+        renderChart(st);
+        updatePanel(st);
+      });
+
+      const refreshBtn = document.getElementById('manual-refresh-btn');
+      const timeEl = document.getElementById('last-updated-time');
+      if (refreshBtn && timeEl) {
+        refreshBtn.addEventListener('click', function () {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          timeEl.textContent = hh + ':' + mm + ':' + ss;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
